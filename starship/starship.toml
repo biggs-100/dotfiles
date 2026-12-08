@@ -1,16 +1,24 @@
-# Starship config — Catppuccin Mocha (replicating oh-my-posh theme)
+# Starship config - Catppuccin Mocha
 # https://starship.rs/config
 
 format = """
-$username\
-$os\
 $hostname\
 $directory\
 $git_branch\
+$git_state\
 $git_status\
+$golang\
+$nodejs\
+$dotnet\
+$python\
+$cmd_duration\
+$status\
 $character"""
 
-# Paleta Catppuccin Mocha
+add_newline = true
+# The context scan detects project toolchains; give it more headroom than the
+# 30ms default so huge/slow directories don't emit timeout warnings.
+scan_timeout = 100
 palette = "catppuccin_mocha"
 
 [palettes.catppuccin_mocha]
@@ -41,51 +49,53 @@ base      = "#1e1e2e"
 mantle    = "#181825"
 crust     = "#11111b"
 
-[username]
-show_always = true
-style_user = "bold blue"
-style_root = "bold red"
-format = '[$user]($style)@'
-
-[os]
-disabled = false
-style = "bold dimmed text"
-format = '[$symbol]($style) '
-
-[os.symbols]
-Windows = ""
-Macos   = ""
-Linux   = ""
-Arch    = ""
-Ubuntu  = ""
-Debian  = ""
-
 [hostname]
-ssh_only = false
+ssh_only = true
 style = "bold blue"
 format = '[$hostname]($style) '
 
+[os]
+disabled = true
+
 [directory]
 style = "bold pink"
-format = '[$path]($style)/'
-truncation_length = 3
+format = '[$path]($style) '
+truncation_length = 2
 truncate_to_repo = true
 
-[directory.substitutions]
-"Documents" = ""
-"Downloads" = ""
-"Music" = ""
-"Pictures" = ""
-"Desktop" = ""
-
 [git_branch]
-symbol = ""
 style = "bold lavender"
-format = '[$symbol $branch]($style)'
+format = '[$branch]($style) '
 
 [git_status]
 style = "bold red"
 format = '[$all_status$ahead_behind]($style) '
+
+[git_state]
+style = "bold yellow"
+format = '[$state( $progress_current/$progress_total)]($style) '
+
+[cmd_duration]
+min_time = 2000
+style = "bold yellow"
+format = '[$duration]($style) '
+
+[status]
+disabled = false
+style = "bold red"
+format = '[$status]($style) '
+
+[golang]
+format = '[$symbol($version )]($style)'
+
+[nodejs]
+format = '[$symbol($version )]($style)'
+
+[dotnet]
+format = '[$symbol($version )]($style)'
+
+[python]
+format = '[$symbol($version )]($style)'
 
 [character]
 success_symbol = '[❯](green)'

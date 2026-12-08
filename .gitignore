@@ -3,3 +3,5 @@
 *.swp
 .DS_Store
 Thumbs.db
+powershell/PathPredictor/bin/
+powershell/PathPredictor/obj/

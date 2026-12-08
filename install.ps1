@@ -27,7 +27,7 @@ Write-Host "`n[2/6] Instalando módulos de PowerShell..." -ForegroundColor Yello
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Install-PackageProvider -Name NuGet -MinimumVersion 2.8.5.201 -Force -Scope CurrentUser -ErrorAction SilentlyContinue | Out-Null
 
-$modules = @('PSReadLine', 'Terminal-Icons', 'posh-git', 'ZLocation')
+$modules = @('PSReadLine', 'Terminal-Icons', 'posh-git', 'ZLocation', 'CompletionPredictor')
 foreach ($mod in $modules) {
     if (-not (Get-Module -ListAvailable -Name $mod)) {
         Write-Host "  Instalando $mod..."
@@ -35,6 +35,17 @@ foreach ($mod in $modules) {
     } else {
         Write-Host "  $mod ya instalado" -ForegroundColor Green
     }
+}
+
+# --- Herramientas externas: zoxide, fzf, eza, bat ---
+if (Get-Command winget -ErrorAction SilentlyContinue) {
+    $tools = @('ajeetdsouza.zoxide', 'junegunn.fzf', 'eza-community.eza', 'sharkdp.bat')
+    foreach ($tool in $tools) {
+        Write-Host "  Instalando $tool..."
+        winget install --id $tool --exact --silent --accept-source-agreements --accept-package-agreements | Out-Null
+    }
+} else {
+    Write-Host "  winget no disponible: instala zoxide, fzf, eza y bat manualmente" -ForegroundColor Yellow
 }
 
 # --- 3. Instalar fuente Nerd Font ---
@@ -64,6 +75,19 @@ $profileDir = Split-Path $PROFILE
 if (-not (Test-Path $profileDir)) { New-Item -ItemType Directory -Path $profileDir -Force | Out-Null }
 Copy-Item "$dotfilesDir\powershell\Microsoft.PowerShell_profile.ps1" $PROFILE -Force
 Write-Host "  Perfil copiado a: $PROFILE" -ForegroundColor Green
+
+# --- PathPredictor: predictor propio de directorios ---
+Write-Host "`n[4b/6] Compilando PathPredictor..." -ForegroundColor Yellow
+if (Get-Command dotnet -ErrorAction SilentlyContinue) {
+    dotnet build "$dotfilesDir\powershell\PathPredictor" -c Release --nologo | Out-Null
+    $ppDest = "$env:USERPROFILE\Documents\PowerShell\Modules\PathPredictor\0.2.0"
+    New-Item -ItemType Directory -Path $ppDest -Force | Out-Null
+    Copy-Item "$dotfilesDir\powershell\PathPredictor\bin\Release\net8.0\PathPredictor.dll" $ppDest -Force
+    Copy-Item "$dotfilesDir\powershell\PathPredictor\PathPredictor.psd1" $ppDest -Force
+    Write-Host "  PathPredictor instalado" -ForegroundColor Green
+} else {
+    Write-Host "  dotnet no encontrado: se omite PathPredictor" -ForegroundColor Yellow
+}
 
 # --- 5. Copiar configuración de WezTerm ---
 Write-Host "`n[5/6] Configurando WezTerm..." -ForegroundColor Yellow
